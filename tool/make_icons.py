@@ -1,9 +1,16 @@
 #!/usr/bin/env python3
-"""آیکون ویندوز (چنداندازه)، آیکون لینوکس و اصلاح پنجره لینوکس"""
+"""Windows multi-size icon, Linux icon, and Linux window icon patch."""
 
+import sys
 from pathlib import Path
 
 from PIL import Image
+
+try:
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+except (AttributeError, OSError):
+    pass
 
 ROOT = Path(__file__).resolve().parent.parent
 LOGO = ROOT / "assets" / "vexona.png"
@@ -25,6 +32,14 @@ ICON_BLOCK = f"""  {MARKER}
 """
 
 
+def log(msg: str) -> None:
+    """ASCII-safe print so Windows cp1252 consoles never crash."""
+    try:
+        print(msg)
+    except UnicodeEncodeError:
+        print(msg.encode("ascii", "replace").decode("ascii"))
+
+
 def square_logo(size: int) -> Image.Image:
     src = Image.open(LOGO).convert("RGBA")
     canvas = Image.new("RGBA", (size, size), (0, 0, 0, 0))
@@ -40,35 +55,38 @@ def windows_icon() -> None:
     out = ROOT / "windows" / "runner" / "resources" / "app_icon.ico"
     out.parent.mkdir(parents=True, exist_ok=True)
     base = square_logo(256)
-    frames = [base.resize((s, s), RESAMPLE) for s in ICO_SIZES]
-    frames[-1].save(out, format="ICO", sizes=[(s, s) for s in ICO_SIZES])
-    print(f"✓ windows icon: {out}")
+    base.save(out, format="ICO", sizes=[(s, s) for s in ICO_SIZES])
+    log(f"[OK] windows icon: {out}")
 
 
 def linux_icon() -> None:
-    out = ROOT / "linux" / "runner" / "resources" / "app_icon.png"
+    linux_dir = ROOT / "linux"
+    if not linux_dir.is_dir():
+        log("[SKIP] linux folder not found")
+        return
+    out = linux_dir / "runner" / "resources" / "app_icon.png"
     out.parent.mkdir(parents=True, exist_ok=True)
     square_logo(256).save(out, "PNG")
-    print(f"✓ linux icon: {out}")
+    log(f"[OK] linux icon: {out}")
 
 
 def patch_linux_window() -> None:
     cc = ROOT / "linux" / "runner" / "my_application.cc"
     if not cc.is_file():
-        print("– linux runner not found, skipped")
+        log("[SKIP] linux runner not found")
         return
     text = cc.read_text(encoding="utf-8")
     if MARKER in text:
-        print("✓ linux window icon already patched")
+        log("[OK] linux window icon already patched")
         return
     lines = text.splitlines(keepends=True)
     for i, line in enumerate(lines):
         if "gtk_window_set_title(" in line:
             lines.insert(i + 1, ICON_BLOCK)
             cc.write_text("".join(lines), encoding="utf-8")
-            print(f"✓ patched {cc}")
+            log(f"[OK] patched {cc}")
             return
-    print("! gtk_window_set_title not found — patch skipped")
+    log("[WARN] gtk_window_set_title not found - patch skipped")
 
 
 def main() -> None:

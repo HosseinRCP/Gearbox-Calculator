@@ -90,6 +90,9 @@ jobs:
           cache: true
       - run: flutter pub get
       - name: Icons
+        env:
+          PYTHONIOENCODING: utf-8
+          PYTHONUTF8: "1"
         run: |
           python -m pip install pillow
           python tool/make_icons.py

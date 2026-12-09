@@ -26,12 +26,12 @@ def load_font(size: int) -> ImageFont.FreeTypeFont:
                 return ImageFont.truetype(str(path), size)
             except OSError:
                 continue
-    raise SystemExit("هیچ فونت TTF پیدا نشد؛ assets/fonts/Shabnam.ttf را قرار بده.")
+    raise SystemExit("No TTF font found. Put assets/fonts/Shabnam.ttf in place.")
 
 
 def build(canvas_size: int, text_color, out_name: str) -> None:
     if not LOGO.is_file():
-        raise SystemExit(f"لوگو پیدا نشد: {LOGO}")
+        raise SystemExit(f"Logo not found: {LOGO}")
 
     logo_size = int(canvas_size * 0.375)
     gap = int(canvas_size * 0.033)
@@ -63,7 +63,7 @@ def build(canvas_size: int, text_color, out_name: str) -> None:
 
     out = ASSETS / out_name
     canvas.save(out, "PNG")
-    print(f"ساخته شد: {out}  ({canvas_size}×{canvas_size})")
+    print(f"[OK] {out}  ({canvas_size}x{canvas_size})")
 
 
 def main() -> None:
