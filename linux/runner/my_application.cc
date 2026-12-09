@@ -34,6 +34,16 @@ static void my_application_activate(GApplication* application) {
   // gtk_window_set_titlebar(window, GTK_WIDGET(header_bar));
 
   gtk_window_set_title(window, "gearbox_calculator_vexona");
+  // VEXONA_ICON
+  {
+    g_autofree gchar *exe_path = g_file_read_link("/proc/self/exe", NULL);
+    if (exe_path != NULL) {
+      g_autofree gchar *exe_dir = g_path_get_dirname(exe_path);
+      g_autofree gchar *icon_path = g_build_filename(
+          exe_dir, "data", "flutter_assets", "assets", "vexona.png", NULL);
+      gtk_window_set_icon_from_file(GTK_WINDOW(window), icon_path, NULL);
+    }
+  }
 
   g_autoptr(FlDartProject) project = fl_dart_project_new();
   fl_dart_project_set_dart_entrypoint_arguments(
