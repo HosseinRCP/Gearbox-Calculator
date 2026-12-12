@@ -48,3 +48,18 @@ app.*.map.json
 .widget_preview/
 android/key.properties
 upload-keystore.jks
+
+# Build outputs
+build/
+android/app/build/
+android/build/
+
+# Keystore (هرگز نباید کامیت شود)
+upload-keystore.jks
+keystore-base64.txt
+android/key.properties
+
+# IDE
+.idea/
+*.iml
+.vscode/
