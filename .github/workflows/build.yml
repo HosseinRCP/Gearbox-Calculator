@@ -68,6 +68,12 @@ jobs:
             sleep 30
           done
 
+      - name: Clear Gradle cache
+        run: |
+          rm -rf ~/.gradle/caches
+          rm -rf ~/.gradle/daemon
+          echo "✓ Cache cleared"
+
       - name: Build Split APKs
         run: flutter build apk --release --split-per-abi
 
