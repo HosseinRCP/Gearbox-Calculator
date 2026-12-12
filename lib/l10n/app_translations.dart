@@ -92,6 +92,8 @@ class AppTranslations {
       'drop_word': 'افت',
       'share_chart': 'ذخیره / اشتراک تصویر',
       'share_error': 'خطا در آماده‌سازی تصویر نمودار.',
+      'gear_mismatch_warning': '⚠ بعضی از ضرایب دنده با هم قابلیت دست‌چین شدن ندارند و روی یک گیربکس نصب نمی‌شوند. در این مورد با مکانیک خود مشورت کنید.',
+
     },
     'en': {
       'copy_result': 'Copy result',
@@ -181,6 +183,7 @@ class AppTranslations {
       'drop_word': 'Drop',
       'share_chart': 'Save / share image',
       'share_error': 'Failed to prepare the chart image.',
+      'gear_mismatch_warning': '⚠ Some gear ratios cannot be combined and will not fit on the same gearbox. Consult your mechanic.',
     },
   };
 

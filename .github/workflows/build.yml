@@ -12,16 +12,16 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: actions/setup-java@v5
+      - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
 
       - uses: subosito/flutter-action@v2
         with:
+          flutter-version: '3.27.0'
           channel: stable
           cache: true
-          cache-key: flutter-${{ hashFiles('pubspec.lock') }}
 
       - run: flutter pub get
 
@@ -46,40 +46,14 @@ jobs:
           ls -lh upload-keystore.jks
           keytool -list -keystore upload-keystore.jks -storepass "${{ secrets.KEYSTORE_PASSWORD }}" || echo "PASSWORD TEST FAILED"
 
-      - name: Debug Keystore
-        run: |
-          echo "Keystore file exists: $(test -f upload-keystore.jks && echo YES || echo NO)"
-          echo "Keystore size: $(stat -c%s upload-keystore.jks 2>/dev/null || echo 0) bytes"
-          echo "key.properties content:"
-          cat android/key.properties
-          echo "Testing keystore password..."
-          keytool -list -keystore upload-keystore.jks -storepass "${{ secrets.KEYSTORE_PASSWORD }}" || echo "PASSWORD TEST FAILED"
-
-      - name: Warm up Gradle cache
-        run: |
-          flutter precache --android
-          echo "✓ Cache warmed"
-
-      - name: Clear Gradle cache
-        run: |
-          rm -rf ~/.gradle/caches
-          rm -rf ~/.gradle/daemon
-          echo "✓ Cache cleared"
-
-      - name: Build Universal APK with retry
-        run: |
-          for i in 1 2 3; do
-            echo "Attempt $i of 3..."
-            flutter build apk --release --target-platform android-arm,android-arm64,android-x64 && break
-            echo "Failed, waiting 30 seconds..."
-            sleep 30
-          done
+      - name: Build Universal APK
+        run: flutter build apk --release --target-platform android-arm,android-arm64,android-x64
 
       - name: Build Split APKs
-        run: flutter build apk --release --split-per-abi 
+        run: flutter build apk --release --split-per-abi
 
       - name: Build App Bundle (signed)
-        run: flutter build appbundle --release 
+        run: flutter build appbundle --release
 
       - name: Collect outputs
         run: |
@@ -98,7 +72,7 @@ jobs:
       - name: Cleanup Keystore (security)
         if: always()
         run: |
-          rm -f android/upload-keystore.jks
+          rm -f upload-keystore.jks
           rm -f android/key.properties
           echo "✓ Keystore removed"
 
