@@ -44,6 +44,7 @@ jobs:
           EOF
           echo "✓ Keystore ready"
           ls -lh upload-keystore.jks
+          keytool -list -keystore upload-keystore.jks -storepass "${{ secrets.KEYSTORE_PASSWORD }}" || echo "PASSWORD TEST FAILED"
 
       - name: Debug Keystore
         run: |
