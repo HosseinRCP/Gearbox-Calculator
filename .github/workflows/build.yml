@@ -35,14 +35,16 @@ jobs:
 
       - name: Setup Keystore from Secrets
         run: |
-          echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > upload-keystore.jks
+          # ساخت Keystore در پوشه android (نه ریشه پروژه)
+          echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > android/upload-keystore.jks
           cat > android/key.properties << EOF
           storePassword=${{ secrets.KEYSTORE_PASSWORD }}
           keyPassword=${{ secrets.KEY_PASSWORD }}
           keyAlias=${{ secrets.KEY_ALIAS }}
-          storeFile=../upload-keystore.jks
+          storeFile=upload-keystore.jks
           EOF
-          echo "✓ Keystore ready"
+          echo "✓ Keystore ready at android/upload-keystore.jks"
+          ls -lh android/upload-keystore.jks
 
       - name: Debug Keystore
         run: |
@@ -90,7 +92,7 @@ jobs:
       - name: Cleanup Keystore (security)
         if: always()
         run: |
-          rm -f upload-keystore.jks
+          rm -f android/upload-keystore.jks
           rm -f android/key.properties
           echo "✓ Keystore removed"
 
