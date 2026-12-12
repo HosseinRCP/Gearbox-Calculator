@@ -19,7 +19,6 @@ jobs:
 
       - uses: subosito/flutter-action@v2
         with:
-          flutter-version: '3.27.0'
           channel: stable
           cache: true
           cache-key: flutter-${{ hashFiles('pubspec.lock') }}
@@ -71,16 +70,16 @@ jobs:
         run: |
           for i in 1 2 3; do
             echo "Attempt $i of 3..."
-            flutter build apk --release --target-platform android-arm,android-arm64,android-x64 --android-skip-build-dependency-validation && break
+            flutter build apk --release --target-platform android-arm,android-arm64,android-x64 && break
             echo "Failed, waiting 30 seconds..."
             sleep 30
           done
 
       - name: Build Split APKs
-        run: flutter build apk --release --split-per-abi --android-skip-build-dependency-validation
+        run: flutter build apk --release --split-per-abi 
 
       - name: Build App Bundle (signed)
-        run: flutter build appbundle --release --android-skip-build-dependency-validation
+        run: flutter build appbundle --release 
 
       - name: Collect outputs
         run: |
