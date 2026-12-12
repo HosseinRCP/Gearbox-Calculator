@@ -108,7 +108,7 @@ class ChartExport {
       await _markSaved(sig);
       return ExportResult(ExportStatus.saved, path: file.path);
     } on GalException catch (e) {
-      if (e.type == GalExceptionType.permissionDenied) {
+      if (e.type == GalExceptionType.accessDenied) {
         return const ExportResult(ExportStatus.denied);
       }
       return const ExportResult(ExportStatus.failed);
