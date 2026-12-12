@@ -15,7 +15,7 @@ dependencies:
   shared_preferences: ^2.3.2
   path_provider: ^2.1.4
   share_plus: ^10.1.2
-  gal: ^2.3.0
+  gal: ^3.0.1
   flutter_native_splash: ^2.4.0
 
 dev_dependencies:

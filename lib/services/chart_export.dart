@@ -81,18 +81,14 @@ class ChartExport {
 
     try {
       if (Platform.isAndroid || Platform.isIOS) {
-        if (!await Gal.hasAccess()) {
-          final granted = await Gal.requestAccess();
-          if (!granted) return const ExportResult(ExportStatus.denied);
-        }
         final dir = await getTemporaryDirectory();
         final file = File('${dir.path}/gearbox_chart_$sig.png');
         if (!await file.exists()) await file.writeAsBytes(bytes, flush: true);
+        // در gal 3.0.1 خودِ putImage اجازه را می‌گیرد؛ چک دستی لازم نیست
         await Gal.putImage(file.path, album: _album);
         await _markSaved(sig);
         return const ExportResult(ExportStatus.saved);
       }
-
       // دسکتاپ: پوشه دانلود / تصاویر کاربر
       Directory? base;
       try {
@@ -112,7 +108,7 @@ class ChartExport {
       await _markSaved(sig);
       return ExportResult(ExportStatus.saved, path: file.path);
     } on GalException catch (e) {
-      if (e.type == GalExceptionType.accessDenied) {
+      if (e.type == GalExceptionType.permissionDenied) {
         return const ExportResult(ExportStatus.denied);
       }
       return const ExportResult(ExportStatus.failed);
