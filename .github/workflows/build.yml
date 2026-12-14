@@ -45,8 +45,16 @@ jobs:
           ls -lh upload-keystore.jks
           keytool -list -keystore upload-keystore.jks -storepass "${{ secrets.KEYSTORE_PASSWORD }}" || echo "PASSWORD TEST FAILED"
 
-      - name: Build Universal APK
-        run: flutter build apk --release --target-platform android-arm,android-arm64,android-x64
+      - name: Build via Gradle directly (verbose)
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleRelease --stacktrace --info 2>&1 | tail -200
+          echo "=== EXIT CODE: $? ==="
+          echo "=== APK files ==="
+          find ../build -name "*.apk" -type f 2>/dev/null || echo "NONE"
+          echo "=== outputs ==="
+          find ../build/app/outputs -type f 2>/dev/null | head -30 || echo "NONE"
 
       - name: Diagnostic - find APKs
         if: always()
