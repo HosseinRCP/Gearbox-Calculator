@@ -19,7 +19,6 @@ jobs:
 
       - uses: subosito/flutter-action@v2
         with:
-          flutter-version: '3.27.0'
           channel: stable
           cache: true
 
@@ -48,6 +47,14 @@ jobs:
 
       - name: Build Universal APK
         run: flutter build apk --release --target-platform android-arm,android-arm64,android-x64
+
+      - name: Diagnostic - find APKs
+        if: always()
+        run: |
+          echo "=== APK files ==="
+          find build -name "*.apk" -type f 2>/dev/null || echo "NONE"
+          echo "=== outputs dir ==="
+          find build/app/outputs -type f 2>/dev/null | head -30 || echo "NONE"
 
       - name: Build Split APKs
         run: flutter build apk --release --split-per-abi
