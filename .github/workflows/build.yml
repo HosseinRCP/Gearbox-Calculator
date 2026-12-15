@@ -45,13 +45,22 @@ jobs:
           ls -lh upload-keystore.jks
           keytool -list -keystore upload-keystore.jks -storepass "${{ secrets.KEYSTORE_PASSWORD }}" || echo "PASSWORD TEST FAILED"
 
-      - name: Build APK verbose
+      - name: Build APK
+        run: flutter build apk --release --target-platform android-arm,android-arm64,android-x64
+
+      - name: Find APKs everywhere
+        if: always()
         run: |
-          flutter build apk --release --target-platform android-arm,android-arm64,android-x64 --verbose 2>&1 | tail -300
-          echo "=== APK files ==="
-          find build -name "*.apk" -type f 2>/dev/null || echo "NONE"
-          echo "=== outputs ==="
-          find build/app/outputs -type f 2>/dev/null | head -30 || echo "NONE"
+          echo "=== Search entire workspace ==="
+          find /home/runner/work/Gearbox-Calculator -name "*.apk" -type f 2>/dev/null || echo "NONE"
+          echo "=== android/app/build/outputs ==="
+          find android/app/build/outputs -type f 2>/dev/null | head -50 || echo "NONE"
+          echo "=== build/app/outputs ==="
+          find build/app/outputs -type f 2>/dev/null | head -50 || echo "NONE"
+          echo "=== key.properties content ==="
+          cat android/key.properties 2>/dev/null || echo "NONE"
+          echo "=== keystore exists ==="
+          ls -lh upload-keystore.jks 2>/dev/null || echo "NONE"
 
       - name: Diagnostic - find APKs
         if: always()
