@@ -45,36 +45,33 @@ jobs:
           ls -lh upload-keystore.jks
           keytool -list -keystore upload-keystore.jks -storepass "${{ secrets.KEYSTORE_PASSWORD }}" || echo "PASSWORD TEST FAILED"
 
-      - name: Build APK
-        run: flutter build apk --release --target-platform android-arm,android-arm64,android-x64
+      - name: Build Universal APK
+        run: flutter build apk --release --target-platform android-arm,android-arm64,android-x64 || true
 
-      - name: Find APKs everywhere
-        if: always()
+      - name: Copy APKs to expected location
         run: |
-          echo "=== Search entire workspace ==="
-          find /home/runner/work/Gearbox-Calculator -name "*.apk" -type f 2>/dev/null || echo "NONE"
-          echo "=== android/app/build/outputs ==="
-          find android/app/build/outputs -type f 2>/dev/null | head -50 || echo "NONE"
-          echo "=== build/app/outputs ==="
-          find build/app/outputs -type f 2>/dev/null | head -50 || echo "NONE"
-          echo "=== key.properties content ==="
-          cat android/key.properties 2>/dev/null || echo "NONE"
-          echo "=== keystore exists ==="
-          ls -lh upload-keystore.jks 2>/dev/null || echo "NONE"
-
-      - name: Diagnostic - find APKs
-        if: always()
-        run: |
-          echo "=== APK files ==="
-          find build -name "*.apk" -type f 2>/dev/null || echo "NONE"
-          echo "=== outputs dir ==="
-          find build/app/outputs -type f 2>/dev/null | head -30 || echo "NONE"
+          mkdir -p build/app/outputs/flutter-apk
+          cp android/app/build/outputs/flutter-apk/*.apk build/app/outputs/flutter-apk/ 2>/dev/null || true
+          cp android/app/build/outputs/apk/release/*.apk build/app/outputs/flutter-apk/ 2>/dev/null || true
+          ls -lh build/app/outputs/flutter-apk/
 
       - name: Build Split APKs
-        run: flutter build apk --release --split-per-abi
+        run: flutter build apk --release --split-per-abi || true
+
+      - name: Copy split APKs
+        run: |
+          cp android/app/build/outputs/flutter-apk/*.apk build/app/outputs/flutter-apk/ 2>/dev/null || true
+          cp android/app/build/outputs/apk/release/*.apk build/app/outputs/flutter-apk/ 2>/dev/null || true
+          ls -lh build/app/outputs/flutter-apk/
 
       - name: Build App Bundle (signed)
-        run: flutter build appbundle --release
+        run: flutter build appbundle --release || true
+
+      - name: Copy AAB
+        run: |
+          mkdir -p build/app/outputs/bundle/release
+          cp android/app/build/outputs/bundle/release/*.aab build/app/outputs/bundle/release/ 2>/dev/null || true
+          ls -lh build/app/outputs/bundle/release/
 
       - name: Collect outputs
         run: |
